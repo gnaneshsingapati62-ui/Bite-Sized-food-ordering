@@ -1,128 +1,56 @@
-const cards = [...document.querySelectorAll(".restaurant-card")];
-const categoryButtons = [...document.querySelectorAll(".category-chip")];
-const searchForm = document.querySelector(".search-form");
-const searchInput = document.querySelector("#search");
-const grid = document.querySelector("#restaurant-grid");
-const emptyState = document.querySelector("#empty-state");
-const menuToggle = document.querySelector(".menu-toggle");
-const mainNav = document.querySelector("#main-nav");
+// SEARCH RESTAURANTS
+const searchInput = document.getElementById("searchInput");
+const searchBtn = document.getElementById("searchBtn");
+const restaurantCards = document.querySelectorAll(".restaurant-card");
 
-let activeCategory = "all";
+function searchRestaurants() {
+    const searchText = searchInput.value.toLowerCase();
 
-function filterRestaurants() {
-  const query = searchInput.value.trim().toLowerCase();
-  let visibleCount = 0;
+    restaurantCards.forEach(function (card) {
+        const restaurantName = card.innerText.toLowerCase();
 
-  cards.forEach((card) => {
-    const matchesCategory =
-      activeCategory === "all" ||
-      card.dataset.category === activeCategory;
-
-    const searchText = [
-      card.dataset.name,
-      card.dataset.category,
-      card.dataset.search,
-      card.querySelector(".cuisine").textContent
-    ].join(" ").toLowerCase();
-
-    const visible = matchesCategory && (!query || searchText.includes(query));
-
-    card.hidden = !visible;
-    if (visible) visibleCount++;
-  });
-
-  emptyState.hidden = visibleCount > 0;
+        if (restaurantName.includes(searchText)) {
+            card.style.display = "";
+        } else {
+            card.style.display = "none";
+        }
+    });
 }
 
-categoryButtons.forEach((button) => {
-  button.addEventListener("click", () => {
-    activeCategory = button.dataset.category;
+searchBtn.addEventListener("click", searchRestaurants);
 
-    categoryButtons.forEach((item) => {
-      item.classList.toggle("active", item === button);
+searchInput.addEventListener("keyup", function (event) {
+    if (event.key === "Enter") {
+        searchRestaurants();
+    }
+});
+
+// ORDER BUTTONS
+const orderButtons = document.querySelectorAll(".order-btn");
+
+orderButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+        const restaurantName =
+            button.closest(".restaurant-card").querySelector("h3").innerText;
+
+        alert("Thank you! You selected " + restaurantName + ".");
     });
-
-    filterRestaurants();
-  });
 });
 
-searchForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  filterRestaurants();
+// CATEGORY HOVER / CLICK
+const categories = document.querySelectorAll(".category");
 
-  document.querySelector("#restaurants").scrollIntoView({
-    behavior: "smooth",
-    block: "start"
-  });
+categories.forEach(function (category) {
+    category.addEventListener("click", function () {
+        searchInput.value = category.innerText
+            .replace(/[^\w\s]/g, "")
+            .trim();
+
+        searchRestaurants();
+    });
 });
 
-document.querySelectorAll("[data-search]").forEach((link) => {
-  link.addEventListener("click", () => {
-    searchInput.value = link.dataset.search;
-    filterRestaurants();
-  });
-});
-
-searchInput.addEventListener("input", filterRestaurants);
-
-document.querySelectorAll(".favorite").forEach((button) => {
-  button.addEventListener("click", () => {
-    const saved = button.getAttribute("aria-pressed") === "true";
-    const restaurant = button.closest(".restaurant-card").dataset.name;
-
-    button.setAttribute("aria-pressed", String(!saved));
-    button.textContent = saved ? "♡" : "♥";
-    button.setAttribute(
-      "aria-label",
-      `${saved ? "Save" : "Unsave"} ${restaurant}`
-    );
-  });
-});
-
-document.querySelector("#sort-button").addEventListener("click", (event) => {
-  const button = event.currentTarget;
-  const isSorted = button.dataset.sorted === "true";
-  const orderedCards = [...cards].sort(
-    (a, b) => Number(b.dataset.rating) - Number(a.dataset.rating)
-  );
-
-  if (isSorted) orderedCards.reverse();
-  orderedCards.forEach((card) => grid.append(card));
-
-  button.dataset.sorted = String(!isSorted);
-  button.innerHTML = isSorted
-    ? 'Most loved <span aria-hidden="true">⌄</span>'
-    : 'Top rated <span aria-hidden="true">⌄</span>';
-});
-
-menuToggle.addEventListener("click", () => {
-  const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
-
-  menuToggle.setAttribute("aria-expanded", String(!isOpen));
-  menuToggle.setAttribute("aria-label", isOpen ? "Open menu" : "Close menu");
-  mainNav.classList.toggle("open", !isOpen);
-});
-
-mainNav.querySelectorAll("a").forEach((link) => {
-  link.addEventListener("click", () => {
-    mainNav.classList.remove("open");
-    menuToggle.setAttribute("aria-expanded", "false");
-    menuToggle.setAttribute("aria-label", "Open menu");
-  });
-});
-
-document.querySelector("#browse-more").addEventListener("click", () => {
-  activeCategory = "all";
-  searchInput.value = "";
-
-  categoryButtons.forEach((button) => {
-    button.classList.toggle("active", button.dataset.category === "all");
-  });
-
-  filterRestaurants();
-
-  document.querySelector("#restaurants").scrollIntoView({
-    behavior: "smooth",
-    block: "start"
-  });
+// CART BUTTON
+document.querySelector(".cart-btn").addEventListener("click", function () {
+    alert("Your cart is currently empty!");
 });
