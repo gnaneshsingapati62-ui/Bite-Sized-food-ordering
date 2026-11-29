@@ -54,3 +54,5 @@ categories.forEach(function (category) {
 document.querySelector(".cart-btn").addEventListener("click", function () {
     alert("Your cart is currently empty!");
 });
+// Responsive Bite-Sized website
+
